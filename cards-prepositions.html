@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matvey</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f4ee;color:#203b3a;font:20px/1.5 system-ui,Arial,sans-serif}
+main{max-width:850px;margin:auto;padding:20px}button,input{font:inherit}button{padding:10px 18px;border:1px solid #b8ccc4;border-radius:12px;background:white;color:#203b3a;cursor:pointer;min-height:46px}
+button.active{background:#08786e;color:white}nav,.bar{display:flex;gap:8px;flex-wrap:wrap;margin:15px 0;align-items:center}
+section{background:white;border:1px solid #cbd9d3;border-radius:18px;padding:20px}h1,h2{margin:0 0 12px}.card{min-height:220px;display:grid;place-items:center;text-align:center;background:#edf5ee;border-radius:14px;padding:20px;font-size:clamp(28px,6vw,46px);font-weight:650}
+.row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;padding:12px 0;border-bottom:1px solid #d5dfd9}
+input{width:85px;padding:7px;border:1px solid #9aafa6;border-radius:8px}input.good{background:#dcf4df}input.bad{background:#ffe5df}[hidden]{display:none!important}
+</style></head><body><main>
+<nav><button id="cardsTab" class="active">Карточки</button><button id="gapTab">Предлоги</button></nav>
+<section id="cards">
+<div class="bar"><button id="ru" class="active">RU → EN</button><button id="en">EN → RU</button><span id="count"></span></div>
+<div class="card" id="card"></div>
+<div class="bar"><button id="prev">←</button><button id="flip" class="active">Перевернуть</button><button id="next">→</button><button id="shuffle">Перемешать</button></div>
+</section>
+<section id="gaps" hidden><h2>Вставь предлог</h2><div id="rows"></div>
+<div class="bar"><button id="check" class="active">Проверить</button><button id="reset">Заново</button><span id="score" role="status"></span></div></section>
+</main><script>
+const pairs=[['a day off','выходной день'],['at the museum','в музее'],['at the zoo','в зоопарке'],['at the cinema','в кинотеатре'],['at the theater','в театре'],['at the circus','в цирке'],['at the pool','в бассейне'],['at home','дома'],['at the disco','на дискотеке'],['in the amusement park','в парке аттракционов'],['at the swimming pool','в бассейне'],['to see','видеть'],['a clown','клоун'],['trick','трюк'],['can','мочь, уметь'],['to watch','смотреть'],['to go','идти, ехать'],['listen to','слушать'],['dance','танцевать'],['have to','нужно, приходится'],['has to','нужно, приходится (he / she / it)']];
+let order=pairs.map((_,i)=>i),i=0,reverse=false,flipped=false;
+const $=s=>document.getElementById(s);
+function draw(){ $('card').textContent=pairs[order[i]][(reverse?0:1)^(flipped?1:0)];$('count').textContent=(i+1)+' / '+order.length;$('flip').textContent=flipped?'Скрыть ответ':'Перевернуть';$('ru').classList.toggle('active',!reverse);$('en').classList.toggle('active',reverse);}
+function move(n){i=(i+n+order.length)%order.length;flipped=false;draw()}
+$('flip').onclick=()=>{flipped=!flipped;draw()};$('prev').onclick=()=>move(-1);$('next').onclick=()=>move(1);
+$('ru').onclick=()=>{reverse=false;flipped=false;draw()};$('en').onclick=()=>{reverse=true;flipped=false;draw()};
+$('shuffle').onclick=()=>{for(let k=order.length-1;k>0;k--){let j=Math.floor(Math.random()*(k+1));[order[k],order[j]]=[order[j],order[k]]}i=0;flipped=false;draw()};
+function tab(c){$('cards').hidden=!c;$('gaps').hidden=c;$('cardsTab').classList.toggle('active',c);$('gapTab').classList.toggle('active',!c)}
+$('cardsTab').onclick=()=>tab(true);$('gapTab').onclick=()=>tab(false);
+const gaps=[['I am ',' the museum.','at'],['We are ',' the zoo.','at'],['They are ',' home.','at'],['He is ',' the amusement park.','in'],['She is ',' the swimming pool.','at'],['We listen ',' music.','to'],['I am ',' the cinema.','at'],['They are ',' the circus.','at']];
+function reset(){ $('rows').replaceChildren();gaps.forEach(([a,b],n)=>{let r=document.createElement('div');r.className='row';let el=document.createElement('input');el.setAttribute('aria-label','Ответ '+(n+1));el.autocapitalize='none';el.autocomplete='off';el.oninput=()=>{el.className='';$('score').textContent=''};r.append((n+1)+'. '+a,el,b);$('rows').append(r)});$('score').textContent=''}
+$('check').onclick=()=>{let n=0;document.querySelectorAll('#rows input').forEach((el,k)=>{let ok=el.value.trim().toLowerCase()===gaps[k][2];el.className=ok?'good':'bad';if(ok)n++});$('score').textContent=n+' / '+gaps.length};
+$('reset').onclick=reset;draw();reset();
+</script></body></html>
